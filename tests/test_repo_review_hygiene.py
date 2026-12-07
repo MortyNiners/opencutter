@@ -81,7 +81,8 @@ def test_no_module_for_studio_files():
     stems = {p.stem for p in PYTHON_FILES}
     assert not [s for s in stems if FORBIDDEN_WORDS.search(s)], stems
     presets = sorted(p.name for p in (REPO / "src" / "opencutter" / "presets").glob("*.py"))
-    assert presets == ["__init__.py", "model.py"]
+    # model.py: the presets; weight.py: the metric weight of a material name (arithmetic only)
+    assert presets == ["__init__.py", "model.py", "weight.py"]
 
 
 def identifiers(tree: ast.AST) -> set[str]:

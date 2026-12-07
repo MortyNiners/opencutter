@@ -68,7 +68,9 @@ OpenCutter again (or start it with `LANGUAGE=ro`).
   (`U`, `TG1`, `FN0`, `ESC 09`), firmware versions (`V5.xx`), file names and paths, command
   lines (`opencutter stop`, `opencutter service stop`) and anything in backquotes.
 - **Units**: `mm`, `in`; `s` and `min` follow your language's usual abbreviation for seconds and
-  minutes. Sizes such as `12 × 12 in` and `A4` stay as they are.
+  minutes. Sizes such as `12 × 12 in` and `A4` stay as they are. A paper's weight is in `g/m²`
+  (write it as your language usually does); the `~` before it means "about": the weight is an
+  approximation worked out from a US weight in pounds in the material's name.
 - **The keys of the keyboard and the menus of other programs**: write the key as it is printed
   on keyboards in your country (Esc, Ctrl, Shift), and Inkscape's menu items (Path > Object to
   Path, Path > Trace Bitmap) as Inkscape shows them in your language.

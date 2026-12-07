@@ -1207,6 +1207,20 @@ msgid ""
 "in Cut Settings, then make a Test Cut."
 msgstr ""
 
+#. Translators: the approximate weight of a paper in grams per square metre, beside its name ("Card Stock 65 lb  ~175 g/m²"). Keep it short: the list has little room.
+#: src/opencutter/gui/materials.py
+#, python-brace-format
+msgctxt "paper weight"
+msgid "~{weight} g/m²"
+msgstr ""
+
+#. Translators: like "~{weight} g/m²", for a paper sold in a range of weights ("~285–330 g/m²")
+#: src/opencutter/gui/materials.py
+#, python-brace-format
+msgctxt "paper weight"
+msgid "~{low}–{high} g/m²"
+msgstr ""
+
 #: src/opencutter/gui/materials.py
 msgid "Search materials"
 msgstr ""

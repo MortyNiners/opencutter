@@ -81,6 +81,20 @@
     <category>Graphics</category>
   </categories>
   <releases>
+    <release version="0.2.1" type="stable" date="2026-12-07">
+      <description>
+        <p>
+          Paper weights in grams. When a material's name gives a US paper weight in pounds, for
+          example "Card Stock 65 lb", the Material list shows the approximate weight in g/m²
+          beside it, and you can search for it: type "180 g" to find the papers near 180 g/m².
+        </p>
+        <ul>
+          <li>Converted from the US basis weights of bond, text and cover paper</li>
+          <li>Nothing is shown when the name does not say which kind of paper it is</li>
+          <li>The material's name stays the same</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.0" type="stable" date="2026-11-23">
       <description>
         <p>

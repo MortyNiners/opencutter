@@ -14,15 +14,23 @@ Cut Settings, and the button Use Cut Settings (the signal ``use-cut-settings``):
 then takes its settings from Cut Settings, which the user sets, starting light.
 
 The Basic set's material names and types are shown in the window's language (a presets file's
-own names stay as written), and the search finds a material by either name."""
+own names stay as written), and the search finds a material by either name.
+
+A paper named with a US basis weight ("Card Stock 65 lb") shows its approximate metric weight
+beside the name ("~175 g/m²", presets.weight: our own conversion, rounded to 5 g/m²); the name
+itself is the material's key and stays as written. The search also finds such a paper by its
+weight in g/m² (within 10 g/m², or inside its range): always for a weight with its unit ("180 g",
+"~180 g/m²"), and for a plain number ("180") only when no name has it, so that a number in a
+name is found, and picked with Enter, exactly as before."""
 from __future__ import annotations
 
 from collections.abc import Callable
 
 from gi.repository import GObject, Gtk, Pango
 
-from opencutter.i18n import N_, _, material_label
+from opencutter.i18n import N_, NC_, _, material_label, pgettext
 from opencutter.presets.model import PresetStore
+from opencutter.presets.weight import matches_weight, metric_weight
 
 from .sending import NO_MATERIALS, NO_MATERIALS_HINT
 from .widgets import label
@@ -38,6 +46,26 @@ BASIC_NOTE = N_("Basic set: one vinyl cut setting and a Sketch Pen starting poin
 # the CAMEO 4's rows, not verified on them): where they come from, and to start light
 BASIC_NOTE_UNTESTED = N_("Basic set from the CAMEO 4. Start light: adjust Speed, Force and "
                          "Blade Depth in Cut Settings, then make a Test Cut.")
+
+# The approximate metric weight of a paper named with a US basis weight (presets.weight)
+WEIGHT_CONTEXT = "paper weight"
+# Translators: the approximate weight of a paper in grams per square metre, beside its name
+# ("Card Stock 65 lb  ~175 g/m²"). Keep it short: the list has little room.
+WEIGHT = NC_("paper weight", "~{weight} g/m²")
+# Translators: like "~{weight} g/m²", for a paper sold in a range of weights ("~285–330 g/m²")
+WEIGHT_RANGE = NC_("paper weight", "~{low}–{high} g/m²")
+
+
+def weight_text(material: str | None) -> str:
+    """The approximate metric weight shown beside ``material`` ("~175 g/m²", "~285–330 g/m²"),
+    or '' when its name gives none."""
+    weight = metric_weight(material)
+    if weight is None:
+        return ""
+    low, high = weight
+    if low == high:
+        return pgettext(WEIGHT_CONTEXT, WEIGHT).format(weight=low)
+    return pgettext(WEIGHT_CONTEXT, WEIGHT_RANGE).format(low=low, high=high)
 
 
 class MaterialPicker(Gtk.Popover):
@@ -146,8 +174,14 @@ class MaterialPicker(Gtk.Popover):
         text = entry.get_text().strip()
         if text and self._store:
             folded = text.casefold()
-            self._matches = set(self._store.search(text)) | {
+            names = set(self._store.search(text)) | {
                 m for m in self._store.materials() if folded in material_label(m).casefold()}
+            # by the metric weight: a plain number only when no name has it ("65" finds
+            # "(65lb)" and nothing else, as before), a weight with its unit always
+            if not names or not text.isdigit():
+                names |= {m for m in self._store.materials()
+                          if matches_weight(text, metric_weight(m))}
+            self._matches = names
         else:
             self._matches = None
         self._list.invalidate_filter()
@@ -196,6 +230,16 @@ class _MaterialRow(Gtk.ListBoxRow):
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
         name = label(material_label(material))
         name.set_ellipsize(Pango.EllipsizeMode.END)
+        # the approximate metric weight beside a name with a US basis weight: the name gives
+        # way (ellipsized) before the weight does
+        self.weight = weight_text(material)
+        self._weight = label(self.weight, "caption", "dim-label", "numeric")
+        self._weight.set_ellipsize(Pango.EllipsizeMode.END)
+        self._weight.set_visible(bool(self.weight))
+        title = Gtk.Box(spacing=6)
+        name.set_hexpand(True)
+        title.append(name)
+        title.append(self._weight)
         self._line = label("", "caption", "dim-label", "numeric")
         # two lines when one is too short (a longer translation), then an ellipsis
         self._line.set_ellipsize(Pango.EllipsizeMode.END)
@@ -203,7 +247,7 @@ class _MaterialRow(Gtk.ListBoxRow):
         self._line.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
         self._line.set_natural_wrap_mode(Gtk.NaturalWrapMode.NONE)
         self._line.set_lines(2)
-        texts.append(name)
+        texts.append(title)
         texts.append(self._line)
         box.append(texts)
         if current:

@@ -32,7 +32,7 @@ src/opencutter/
   svg/                 SVG → polylines in mm
     importer.py  flatten.py  prepare.py
   presets/             materials model, built-in Basic set, the user's presets file
-    model.py
+    model.py  weight.py
   gui/                 GTK4/libadwaita app
     app.py  window.py  canvas.py  sidebar.py  dialogs.py  jobview.py  style.css  ...
     icons/hicolor/     the app's icons, as package data: the app icon, its symbolic variant, Align
@@ -421,6 +421,15 @@ BASIC_PRESETS: list[Preset]   # small built-in set (the CAMEO 4's); values come 
 BASIC_PRESETS_BY_PROFILE: dict[str, list[Preset]]   # the Basic set of the CAMEO 4 family: cameo4, cameo4_plus, cameo4_pro
 ```
 
+### `opencutter.presets.weight`
+```python
+def metric_weight(name: str | None) -> tuple[int, int] | None   # "Card Stock 65 lb" -> (175, 175); "Cover 105-122lb" -> (285, 330)
+def basis_grade(name: str) -> str | None                         # "bond", "text", "cover" from the name's words, or None
+def weight_query(text: str) -> int | None                        # "180", "180 g", "~180 g/m²" -> 180
+def matches_weight(text: str, weight: tuple[int, int] | None) -> bool   # within MATCH_TOLERANCE (10 g/m²) or inside the range
+```
+The approximate metric weight of a paper whose material name gives a US basis weight in pounds ("65lb", "65 lbs", "105lb-122lb", "105–122 lb"): our own arithmetic, the pounds of a 500-sheet ream of the grade's basis size (`BASIS_SIZES`: bond 17 × 22 in, text 25 × 38 in, cover 20 × 26 in, so about 3.76, 1.48 and 2.70 g/m² per pound) rounded to 5 g/m². The grade comes from whole words of the name (`GRADE_WORDS`; printer, laser and inkjet count as bond only without another grade word; patterned or scrapbook tell no grade). Nothing is guessed: no grade word, words of two grades, a word of a grade with its own basis size (`OTHER_GRADE_WORDS`: index, bristol, tag, newsprint), more than one weight, a result outside 30..1000 g/m², or a metric weight already in the name give None. Pure: no GTK, no `opencutter.i18n`. The GUI shows it beside the name in the Material list (`materials.weight_text`, "~175 g/m²" or "~285–330 g/m²", context "paper weight") and in the caption under the Material ("Cardstock · ~175 g/m² · Presets file"), and the list's search also matches it (`matches_weight`): always for a weight with its unit ("180 g"), and for a plain number ("180") only when no material's name has that number, so a number in a name is found and picked with Enter as before. The name, the material's key in presets, the recent list and the saved choice, is never changed.
+
 **The presets file.** `presets_path()` is `$XDG_DATA_HOME/opencutter/presets.json` (default `~/.local/share/opencutter/presets.json`; a relative `XDG_DATA_HOME` is ignored). The app only reads it, once at startup; people write it by hand or with their own tools. README.md ("Material presets") documents the format for users:
 - a JSON object `{"format": "opencutter-presets", "schema": 1 or 2, "description": <optional short text>, "presets": [<Preset.to_dict()>, ...]}` (`FILE_SCHEMAS`, `FILE_SCHEMA = 2` the newest; the schema must be a real int);
 - schema 1: every row is a CAMEO 4 row, a `machines` key anywhere is an error, and other unknown keys are ignored, as they always were;
@@ -601,6 +610,7 @@ how to build it locally and how to release.
 - `Preset.verified: bool = False` (tested by us on a real machine of each model the row names), `Preset.machines` (profile ids, default `DEFAULT_MACHINES = ("cameo4",)`), `Preset.to_dict`/`from_dict` (`from_dict` also runs `check_values`). `PresetStore(presets, source)`, `.presets`, `.description` ("Basic set", the file's description, or "Presets file"), `load(path=None)` (there is no `save`: the app never writes the presets file), `materials(material_type=None)`, `search(text, material_type=None)`; `presets_path()`, `basic_source()`, `file_source(description)`, `check_values(preset, profile=None)`, `machine_profiles(preset)`, `basic_presets(profile)`, `PresetStore.for_profile(profile)`; `FILE_FORMAT`, `FILE_SCHEMA` (2), `FILE_SCHEMAS`, `FILE_KEYS`, `MACHINES_KEY`, `DEFAULT_MACHINES`, `BASIC_MACHINES`, `BASIC_PRESETS_BY_PROFILE` (`BASIC_PRESETS` is the same list as its `"cameo4"` entry), `MAX_DESCRIPTION = 80`. The module imports only `opencutter.job.spec` and `opencutter.machines`.
 - `source` always has `kind` and `description`; a presets file that could not be used falls back to the basic set with `file_error`.
 - The GUI shows `store.description` in Preferences (Source) and under the Material; the Material list explains the Basic set and points to Cut Settings.
+- A paper named with a US basis weight shows its approximate metric weight in the Material list and under the Material (`presets.weight.metric_weight`, `materials.weight_text`); the search also finds it by that weight.
 
 ### gui
 - Drawing uses `Gtk.Snapshot`/GSK (no gi-cairo needed). The app's icons are package data in `src/opencutter/gui/icons/hicolor/` (`app.ICONS`, listed in `[tool.setuptools.package-data]`): the app icon (`scalable/apps`), its symbolic variant and the Align button's icon (`symbolic/apps`). `OpenCutterApp.do_startup` adds that folder to the icon theme's search path, so every installed copy (pip, pipx, the Flatpak) finds them, not only a checkout; the Flatpak manifest also installs the two app icons into `/app/share/icons` for the desktop. The desktop file and the AppStream metainfo stay in `data/`. Internal modules besides the ones listed: `geometry`, `document`, `settings`, `machine`, `runner`, `sending`, `connection`, `sheets`, `firstrun`, `materials`, `widgets`, `tasks`.

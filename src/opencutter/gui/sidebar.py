@@ -46,7 +46,7 @@ from .sending import (NO_MATERIALS, NO_MATERIALS_HINT, ToolCheck, choose_preset,
                       starting_settings, store_description, tool_cards, tool_check,
                       verified_preset)
 from .settings import GuiSettings
-from .materials import USE_CUT_SETTINGS, MaterialPicker
+from .materials import USE_CUT_SETTINGS, MaterialPicker, weight_text
 from .widgets import InlineNote, LengthEntry, StatusDot, field, icon_label, label, relate
 
 DEFAULT_OVERCUT = (1, 1)
@@ -947,8 +947,13 @@ class SendPanel(Gtk.Box):
             text = _(MANUAL_SOURCE)
         elif empty:                              # none of its rows are for this machine
             text = ""
+        elif preset is None:
+            text = origin
         else:
-            text = f"{material_label(preset.material_type)} · {origin}" if preset else origin
+            # "Cardstock · ~175 g/m² · Presets file": the approximate metric weight of a paper
+            # named with a US basis weight, before the origin (which ellipsizes first)
+            kind, weight = material_label(preset.material_type), weight_text(self.material)
+            text = f"{kind} · {weight} · {origin}" if weight else f"{kind} · {origin}"
         self._source.set_text(text)
         self._source.set_tooltip_text(text)
         self._empty.set_visible(empty and not self.manual)

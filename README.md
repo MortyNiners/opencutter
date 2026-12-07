@@ -190,8 +190,8 @@ machine in your desktop's Bluetooth settings, with the Flatpak too: see [First r
 
 Each release on <https://github.com/MortyNiners/opencutter/releases> has a Flatpak bundle for
 64-bit PCs (x86_64), `opencutter-<version>.flatpak`, and a file `SHA256SUMS` with its checksum.
-The current release is [0.2.0](https://github.com/MortyNiners/opencutter/releases/tag/v0.2.0),
-with the bundle `opencutter-0.2.0.flatpak`. There is no bundle for ARM computers yet; on those,
+The current release is [0.2.1](https://github.com/MortyNiners/opencutter/releases/tag/v0.2.1),
+with the bundle `opencutter-0.2.1.flatpak`. There is no bundle for ARM computers yet; on those,
 OpenCutter can run [from source](#from-source). OpenCutter is not on Flathub, but the bundle runs
 on the GNOME 51 runtime from Flathub. You need Flatpak (see <https://flatpak.org/setup/>).
 
@@ -199,10 +199,10 @@ Download the bundle and `SHA256SUMS` into one folder, from the release page or w
 two commands below. In that folder, check the download and install the bundle for your user:
 
 ```sh
-curl -LO https://github.com/MortyNiners/opencutter/releases/download/v0.2.0/opencutter-0.2.0.flatpak
-curl -LO https://github.com/MortyNiners/opencutter/releases/download/v0.2.0/SHA256SUMS
-sha256sum --check SHA256SUMS                       # prints: opencutter-0.2.0.flatpak: OK
-flatpak install --user ./opencutter-0.2.0.flatpak
+curl -LO https://github.com/MortyNiners/opencutter/releases/download/v0.2.1/opencutter-0.2.1.flatpak
+curl -LO https://github.com/MortyNiners/opencutter/releases/download/v0.2.1/SHA256SUMS
+sha256sum --check SHA256SUMS                       # prints: opencutter-0.2.1.flatpak: OK
+flatpak install --user ./opencutter-0.2.1.flatpak
 ```
 
 `sha256sum --check` shows that the download is complete and unchanged; it does not show who
@@ -227,7 +227,7 @@ flatpak run io.github.mortyniners.OpenCutter
 
 **Updates.** A bundle does not update by itself, and `flatpak update` does not look for new
 releases of it. To update, download the newer bundle and install it the same way, for example
-`flatpak install --user ./opencutter-0.2.0.flatpak`. A window that is open during the update
+`flatpak install --user ./opencutter-0.2.1.flatpak`. A window that is open during the update
 keeps its version until you close it.
 
 **Uninstall.** First release the machine: press **Disconnect** in the app, or run
@@ -317,7 +317,7 @@ Then fetch a release and install it with pipx. `--system-site-packages` lets Ope
 system's PyGObject; pipx installs bleak, dbus-fast and svgelements from PyPI:
 
 ```sh
-git clone --branch v0.2.0 https://github.com/MortyNiners/opencutter.git
+git clone --branch v0.2.1 https://github.com/MortyNiners/opencutter.git
 pipx install --system-site-packages ./opencutter
 opencutter
 ```
@@ -400,6 +400,9 @@ folder and install that folder the same way, with `pipx install --force
    Only a preset marked verified is chosen for you; otherwise Send and Test Cut stay disabled
    until you choose a material. A machine with no presets of its own says "No materials for
    this machine yet" and offers **Use Cut Settings** (see [Material presets](#material-presets)).
+   A paper whose name gives a US basis weight, such as "Card Stock 65 lb", also shows an
+   approximate metric weight beside it ("~175 g/m²", our own rounded conversion), and the
+   search finds it by that weight too (type "180 g"); its name stays as written.
    The **Tool** cards show what the machine detects in Tool 1 and Tool 2 (on the Portrait 3 and
    4, one card, Tool); Send stays disabled until the right tool is loaded. **Cut Settings** uses
    the machine's own ranges, for example Force up to 40 on the CAMEO 5, and has no Acceleration
@@ -647,7 +650,7 @@ are the CAMEO 4's, with the other models' where they differ (every model's are i
 
 | Field | Meaning | Values |
 |---|---|---|
-| `material` | Name in the Material list. | text |
+| `material` | Name in the Material list. A name with a US paper basis weight and a word that tells its grade (copy, bond, text, cover, card, cardstock, ...), such as `"Card Stock 65 lb"`, also shows an approximate weight in g/m²; the name itself is not changed. | text |
 | `material_type` | Group in the Material list, for example `"Vinyl"` or `"Cardstock"`. | text |
 | `action` | `"Cut"`, `"Sketch"`, `"Score"`, `"Kraft Cut"`, ... | text |
 | `holder` | Tool 1 (left) or Tool 2 (right); `1` on the Portrait 3 and 4, which have one holder. | `1`, `2` |
